@@ -1,0 +1,98 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+}
+----
+
+///|
+/// mbt-ax automation:
+///   moon run dev.mbtx <check|fetch-vendor>
+/// In a fresh clone run `moon run - fetch-vendor < dev.mbtx` first: the
+/// workspace does not load until vendor/mbt-objc2 exists.
+
+///|
+/// Always named: a bare `moon fmt` would also rewrite vendor/mbt-objc2.
+let packages : Array[String] = ["AxCore", "AxMacOS", "examples/inspect"]
+
+///|
+let objc2_sha = "4bb77965814b1f378db4d1f7c40d291ebfa8ce63"
+
+///|
+let objc2_dir = "vendor/mbt-objc2"
+
+///|
+async fn sh(
+  prog : String,
+  args : Array[String],
+  extra_env? : Map[String, String],
+  cwd? : StringView,
+) -> Unit {
+  let _ = @process.run(prog, args, extra_env?, cwd?, stdout=Inherit, stderr=Inherit)
+}
+
+///|
+async fn out(prog : String, args : Array[String]) -> String {
+  let res = @process.run(
+    prog, args, stdout=Collect, stderr=Discard, accepted_exit_code=fn(_) { true },
+  )
+  if res.exit_code == 0 { res.stdout_text().trim().to_owned() } else { "" }
+}
+
+///|
+/// Fetch the pinned opraying/objc2 and generate its Apple bindings with its own
+/// generator, as upstream has not published them for this commit. Needs Xcode
+/// with the iOS, tvOS, visionOS and watchOS simulator SDKs; about 10 minutes.
+async fn fetch_vendor() -> Unit {
+  @fs.mkdir("vendor", recursive=true, allow_existing=true)
+  if !@fs.exists("\{objc2_dir}/.git") {
+    sh("git", ["init", "-q", objc2_dir])
+    sh("git", [
+      "-C", objc2_dir, "remote", "add", "origin", "https://github.com/opraying/mbt-objc2.git",
+    ])
+  }
+  if out("git", ["-C", objc2_dir, "rev-parse", "HEAD"]) != objc2_sha {
+    sh("git", ["-C", objc2_dir, "fetch", "--depth", "1", "origin", objc2_sha])
+    sh("git", ["-C", objc2_dir, "checkout", "-q", "--detach", objc2_sha])
+  }
+  let stamp = "\{objc2_dir}/generated/.generated-from"
+  if @fs.exists(stamp) && @fs.read_text(stamp).trim() == objc2_sha {
+    return
+  }
+  // Two passes: the first writes the opaque-owner table the second applies.
+  for _ in 0..<2 {
+    sh(
+      "env",
+      ["-u", "OBJC2_SDKROOT", "./scripts/objc2-build.sh", "generate", "-j", "8"],
+      cwd=objc2_dir,
+    )
+  }
+  @fs.write_text(stamp, objc2_sha, create_mode=CreateOrTruncate)
+}
+
+///|
+async fn check() -> Unit {
+  let sdk = out("xcrun", ["--sdk", "macosx", "--show-sdk-path"])
+  let mac = Map([("OBJC2_SDKROOT", sdk), ("MBT_TARGET", "macos")])
+  let js = Map([("OBJC2_SDKROOT", sdk), ("MBT_TARGET", "js")])
+  sh("moon", ["fmt", "--check", ..packages])
+  sh("moon", ["check", "--deny-warn", "--target", "native", ..packages], extra_env=mac)
+  sh("moon", ["test", "--target", "native", "AxCore", "AxMacOS"], extra_env=mac)
+  sh("moon", ["check", "--deny-warn", "--target", "js", "AxCore"], extra_env=js)
+  sh("moon", ["test", "--target", "js", "AxCore"], extra_env=js)
+  sh("moon", ["info", "--target", "native", ..packages], extra_env=mac)
+  sh("git", ["diff", "--exit-code", "--", "*.mbti"])
+}
+
+///|
+async fn main {
+  match @env.args() {
+    [_, "check"] => check()
+    [_, "fetch-vendor"] => fetch_vendor()
+    _ => {
+      println("usage: moon run dev.mbtx <check|fetch-vendor>")
+      @env.exit(1)
+    }
+  }
+}

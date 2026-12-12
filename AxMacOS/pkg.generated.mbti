@@ -1,0 +1,58 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "saiashirwad/ax/AxMacOS"
+
+import {
+  "moonbitlang/core/debug",
+  "saiashirwad/ax/AxCore",
+}
+
+// Values
+pub fn element_at(Double, Double, deadline_s? : Double, allow_enhanced_ui? : Bool, pid? : Int32, skip_pids? : Array[Int32]) -> ElementHit?
+
+pub fn enhanced_ui_enabled(Int32) -> Bool
+
+pub fn restore_enhanced_ui() -> Unit
+
+pub fn selection(pid? : Int32, deadline_s? : Double, allow_enhanced_ui? : Bool) -> Selection
+
+pub fn window_owners_at(Double, Double, skip_pids? : Array[Int32]) -> Array[WindowOwner]
+
+// Errors
+
+// Types and methods
+pub struct ElementHit {
+  pid : Int32
+  app : String
+  chain : Array[@AxCore.Node]
+  calls : Int32
+  elapsed_ms : Double
+}
+
+pub struct Refresh {
+  geometry : @AxCore.SelectionGeometry?
+  stopped : Bool
+  calls : Int32
+}
+
+pub struct Selection {
+  geometry : @AxCore.SelectionGeometry?
+  target : SelectionTarget?
+  awaiting_exact : Bool
+  calls : Int32
+}
+
+pub struct SelectionTarget {
+  // private fields
+}
+pub fn SelectionTarget::refresh(Self, deadline_s? : Double) -> Refresh
+pub fn SelectionTarget::release(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub struct WindowOwner {
+  pid : Int32
+  layer : Int32
+}
+
+// Type aliases
+
+// Traits

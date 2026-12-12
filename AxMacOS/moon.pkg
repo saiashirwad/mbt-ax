@@ -1,0 +1,20 @@
+import {
+  "opraying/objc2/AppKit",
+  "opraying/objc2/ApplicationServices",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/CoreGraphics",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/QuartzCore",
+  "saiashirwad/ax/AxCore" @core,
+}
+
+import {
+  "moonbitlang/core/double",
+} for "wbtest"
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "ax_ipc.c" ],
+)

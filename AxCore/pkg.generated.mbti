@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "saiashirwad/ax/AxCore"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Node {
+  role : String
+  subrole : String
+  role_description : String
+  description : String
+  title : String
+  value : String
+  placeholder : String
+  help : String
+  identifier : String
+  dom_id : String
+  classes : Array[String]
+  url : String
+  document : String
+  filename : String
+  frame : Rect?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rect {
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+pub fn Rect::approx_last_line(Self) -> Self
+pub fn Rect::contains(Self, Double, Double) -> Bool
+pub fn Rect::has_area(Self) -> Bool
+pub fn Rect::union(Self, Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SelectionGeometry {
+  bounds : Rect
+  last_line : Rect
+  last_line_source_h : Double
+  approximate : Bool
+}
+pub fn SelectionGeometry::approximate(Rect?, Rect?) -> Self?
+pub fn SelectionGeometry::exact(Rect, last_line? : Rect) -> Self
+
+// Type aliases
+
+// Traits
