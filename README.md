@@ -7,7 +7,7 @@ Where the selected text is on screen, and what is under a point, read from other
 | `saiashirwad/ax/AxCore` | native, js | `Rect`, `SelectionGeometry` and `Node`: plain data and the geometry on it |
 | `saiashirwad/ax/AxMacOS` | native (macOS) | Reading them from a running app |
 
-It only reads geometry and labels. It does not prompt for permission, read or write the selected text, move focus, or send input.
+It only reads: geometry, labels and the selected text. It does not prompt for permission, change the selection, move focus, or send input.
 
 ## Use
 
@@ -27,6 +27,9 @@ if found.target is Some(target) {
   // again.geometry, or again.stopped when it is time for a new selection()
   target.release()
 }
+
+// The text itself: Text, Empty, or Unknown when the app does not say.
+let text = @ax.selected_text()
 
 // The button, link or file under a point, with its ancestors up to the window.
 if @ax.element_at(640.0, 400.0) is Some(hit) {

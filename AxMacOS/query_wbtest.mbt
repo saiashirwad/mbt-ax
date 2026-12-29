@@ -55,6 +55,8 @@ test "this process is never asked" {
   assert_true(
     selection(pid=0) is { geometry: None, target: None, calls: 0, .. },
   )
+  assert_eq(selected_text(pid=own), Unknown)
+  assert_eq(selected_text(pid=0), Unknown)
   assert_true(element_at(50.0, 400.0, pid=own) is None)
   assert_true(element_at(50.0, 400.0, pid=-1) is None)
 }

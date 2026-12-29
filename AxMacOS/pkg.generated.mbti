@@ -13,6 +13,8 @@ pub fn enhanced_ui_enabled(Int32) -> Bool
 
 pub fn restore_enhanced_ui() -> Unit
 
+pub fn selected_text(pid? : Int32, deadline_s? : Double) -> SelectedText
+
 pub fn selection(pid? : Int32, deadline_s? : Double, allow_enhanced_ui? : Bool) -> Selection
 
 pub fn window_owners_at(Double, Double, skip_pids? : Array[Int32]) -> Array[WindowOwner]
@@ -32,6 +34,13 @@ pub struct Refresh {
   geometry : @AxCore.SelectionGeometry?
   stopped : Bool
   calls : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SelectedText {
+  Text(String)
+  Empty
+  Unknown
 }
 
 pub struct Selection {

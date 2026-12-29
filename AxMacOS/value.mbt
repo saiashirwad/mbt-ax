@@ -130,20 +130,22 @@ fn cut(s : String) -> String {
 }
 
 ///|
-/// A string or attributed string, or "" for anything else.
-fn text_of(cf : @Objc2Runtime.CFType) -> String {
+/// A string or attributed string.
+fn string_of(cf : @Objc2Runtime.CFType) -> String? {
   if @CoreFoundation.CFString::try_from_cftype(cf) is Some(s) {
-    return cut(@CoreFoundation.cfstring_to_string(s))
+    return Some(@CoreFoundation.cfstring_to_string(s))
   }
-  match @CoreFoundation.CFAttributedString::try_from_cftype(cf) {
-    Some(a) =>
-      cut(
-        @CoreFoundation.cfstring_to_string(
-          @CoreFoundation.cf_attributed_string_get_string(a),
-        ),
-      )
-    None => ""
-  }
+  @CoreFoundation.CFAttributedString::try_from_cftype(cf).map(a => {
+    @CoreFoundation.cfstring_to_string(
+      @CoreFoundation.cf_attributed_string_get_string(a),
+    )
+  })
+}
+
+///|
+/// The same, cut to `text_max`; "" for anything else.
+fn text_of(cf : @Objc2Runtime.CFType) -> String {
+  cut(string_of(cf).unwrap_or(""))
 }
 
 ///|

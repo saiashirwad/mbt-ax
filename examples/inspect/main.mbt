@@ -24,6 +24,11 @@ fn print_selection(pid : Int32?) -> Unit {
     }
     None => println("no selection bounds")
   }
+  match @ax.selected_text(pid?) {
+    Text(text) => println("text \{text.escape()}")
+    Empty => println("nothing selected")
+    Unknown => println("the app does not say what is selected")
+  }
   println("calls=\{found.calls} awaiting_exact=\{found.awaiting_exact}")
   if found.target is Some(target) {
     let again = target.refresh()
