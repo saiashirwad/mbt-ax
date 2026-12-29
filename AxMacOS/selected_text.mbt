@@ -140,7 +140,6 @@ fn Query::text(self : Query, el : Element) -> SelectedText {
     Missing => Unknown
   }
 }
-}
 
 ///|
 /// The text selected in app `pid`, or in the frontmost app.
