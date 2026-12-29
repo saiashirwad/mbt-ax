@@ -115,13 +115,12 @@ fn Query::find_page_text(
 /// element has no text for a selection that ends outside it, as the triple
 /// click on a paragraph makes.
 fn Query::text(self : Query, el : Element) -> SelectedText {
-  // A web area's markers describe the whole selection, even when the focused
-  // child text field reports its own (empty) range.
-  match self.page_text(el, page_climb_max) {
+  // A selected paragraph is on the page even when focus is in its text box.
+  match self.page_text(el, page_search_max) {
     Got("") => return Empty
-    Got(text) => return Text(text)
+    Got(text) if !text.is_empty() => return Text(text)
     Stopped => return Unknown
-    Missing => ()
+    Missing | Got(_) => ()
   }
   match read_string(self.attribute(el, "AXSelectedText")) {
     Got(text) if !text.is_empty() => Text(text)
@@ -140,6 +139,7 @@ fn Query::text(self : Query, el : Element) -> SelectedText {
     Stopped => Unknown
     Missing => Unknown
   }
+}
 }
 
 ///|
