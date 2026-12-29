@@ -115,26 +115,32 @@ fn Query::find_page_text(
 /// element has no text for a selection that ends outside it, as the triple
 /// click on a paragraph makes.
 fn Query::text(self : Query, el : Element) -> SelectedText {
-  let own = read_string(self.attribute(el, "AXSelectedText"))
-  if own is Got(text) && !text.is_empty() {
-    return Text(text)
-  }
+  // A web area's markers describe the whole selection, even when the focused
+  // child text field reports its own (empty) range.
   match self.page_text(el, page_climb_max) {
     Got("") => return Empty
     Got(text) => return Text(text)
     Stopped => return Unknown
     Missing => ()
   }
-  // A native text element: empty only when its caret says so.
-  guard own is Got(_) &&
-    self.attribute(el, "AXNumberOfCharacters") is Got(count) &&
-    count.with_raw(int_of) is Some(count) &&
-    count > 0L &&
-    self.attribute(el, "AXSelectedTextRange") is Got(range) &&
-    range.with_raw(range_of) is Some((_, 0L)) else {
-    return Unknown
+  match read_string(self.attribute(el, "AXSelectedText")) {
+    Got(text) if !text.is_empty() => Text(text)
+    Got(_) => {
+      // Native text fields do not have text-marker selections. Count empty
+      // only for a real caret inside nonempty text.
+      guard self.attribute(el, "AXNumberOfCharacters") is Got(count) &&
+        count.with_raw(int_of) is Some(count) &&
+        count > 0L &&
+        self.attribute(el, "AXSelectedTextRange") is Got(range) &&
+        range.with_raw(range_of) is Some((_, 0L)) else {
+        return Unknown
+      }
+      Empty
+    }
+    Stopped => Unknown
+    Missing => Unknown
   }
-  Empty
+}
 }
 
 ///|
@@ -181,7 +187,8 @@ pub fn selected_text(
     return match page {
       Got("") => Empty
       Got(text) => Text(text)
-      Missing | Stopped => Unknown
+      Stopped => Unknown
+      Missing => Unknown
     }
   }
   focused.with_raw(raw => {
