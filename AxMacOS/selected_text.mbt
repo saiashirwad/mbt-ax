@@ -18,10 +18,6 @@ pub(all) enum SelectedText {
 let selected_text_deadline_s : Double = 0.15
 
 ///|
-/// How far above the focused element to look for its web page.
-let page_climb_max : Int32 = 24
-
-///|
 /// Most elements looked at to find a window's web page: an app's shell has
 /// about a dozen above it.
 let page_search_max : Int32 = 60
